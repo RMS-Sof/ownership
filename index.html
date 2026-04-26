@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Own It — The Empowerment Playbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lato:wght@300;400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5f0e8;
+  --cream2: #ede6d8;
+  --ink: #1c1a16;
+  --green: #1e3d2f;
+  --green2: #2e5c44;
+  --terra: #c0533a;
+  --gold: #c9923a;
+  --sage: #7a9e8a;
+  --muted: #8a8070;
+  --border: #d8cebc;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  height: 100vh;
+  overflow: hidden;
+  cursor: none;
+}
+
+.cursor {
+  width: 10px; height: 10px;
+  background: var(--terra);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s;
+  mix-blend-mode: multiply;
+}
+
+/* ─── Slideshow ─── */
+.deck { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+.slide {
+  position: absolute; inset: 0;
+  display: grid;
+  opacity: 0;
+  transform: translateY(28px);
+  pointer-events: none;
+  transition: opacity 0.55s cubic-bezier(.4,0,.2,1), transform 0.55s cubic-bezier(.4,0,.2,1);
+}
+.slide.active { opacity: 1; transform: none; pointer-events: all; }
+.slide.exit { opacity: 0; transform: translateY(-28px); transition: opacity 0.35s ease, transform 0.35s ease; }
+
+/* ─── Progress bar ─── */
+.progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--terra); transition: width 0.45s ease; z-index: 300; }
+
+/* ─── Nav ─── */
+.nav {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 18px;
+  background: var(--green); border-radius: 999px;
+  padding: 10px 22px; z-index: 200;
+  box-shadow: 0 8px 32px rgba(30,61,47,0.25);
+}
+.nav-btn {
+  background: none; border: none; color: rgba(245,240,232,0.7);
+  font-size: 18px; cursor: pointer; padding: 4px 8px;
+  border-radius: 6px; transition: color 0.2s;
+  font-family: 'Lato', sans-serif;
+}
+.nav-btn:hover { color: #f5f0e8; }
+.nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.nav-counter { font-family: 'Cormorant Garamond', serif; font-size: 14px; color: rgba(245,240,232,0.6); min-width: 52px; text-align: center; letter-spacing: 0.1em; }
+.dots { display: flex; gap: 6px; }
+.dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(245,240,232,0.25); cursor: pointer; transition: background 0.2s, transform 0.2s; }
+.dot.active { background: var(--gold); transform: scale(1.6); }
+
+/* ─── Keyboard hint ─── */
+.hint { position: fixed; top: 18px; right: 24px; font-family: 'Lato', sans-serif; font-size: 10px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; z-index: 200; }
+
+/* ─── Shared layout atoms ─── */
+.label {
+  font-family: 'Lato', sans-serif; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.35em; text-transform: uppercase;
+}
+.serif { font-family: 'Cormorant Garamond', serif; }
+
+/* ═══════════════════════════════════════════
+   SLIDE 1 — TITLE
+═══════════════════════════════════════════ */
+.s1 {
+  background: var(--green);
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+}
+.s1-left {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 70px 60px;
+  position: relative; overflow: hidden;
+}
+.s1-left::after {
+  content: '';
+  position: absolute; bottom: 0; right: -1px; top: 0; width: 3px;
+  background: var(--gold);
+}
+.s1-right {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 70px 60px; gap: 28px;
+}
+.s1-eyebrow { color: var(--gold); margin-bottom: 16px; }
+.s1-title {
+  font-family: 'Playfair Display', serif; font-size: clamp(52px, 6.5vw, 88px);
+  font-weight: 900; line-height: 0.9; color: var(--cream);
+  letter-spacing: -0.02em;
+}
+.s1-title em { color: var(--gold); font-style: italic; }
+.s1-sub {
+  font-family: 'Cormorant Garamond', serif; font-size: clamp(15px, 1.8vw, 20px);
+  color: rgba(245,240,232,0.55); line-height: 1.65; margin-top: 24px;
+  font-style: italic;
+}
+.s1-stat {
+  background: rgba(245,240,232,0.06); border: 1px solid rgba(245,240,232,0.12);
+  border-radius: 12px; padding: 22px 24px;
+}
+.s1-stat-num {
+  font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 900;
+  color: var(--gold); line-height: 1;
+}
+.s1-stat-text { font-size: 13px; color: rgba(245,240,232,0.55); margin-top: 6px; line-height: 1.5; }
+.s1-tagline {
+  font-family: 'Cormorant Garamond', serif; font-size: 15px; font-style: italic;
+  color: rgba(245,240,232,0.45); border-top: 1px solid rgba(245,240,232,0.1);
+  padding-top: 20px;
+}
+
+/* ═══════════════════════════════════════════
+   SLIDE 2 — THE PROBLEM
+═══════════════════════════════════════════ */
+.s2 {
+  background: var(--cream); grid-template-columns: 1fr 1.4fr; align-items: stretch;
+}
+.s2-left {
+  background: var(--terra); padding: 60px 48px;
+  display: flex; flex-direction: column; justify-content: center; gap: 24px;
+}
+.s2-big {
+  font-family: 'Playfair Display', serif; font-size: clamp(80px, 12vw, 160px);
+  font-weight: 900; color: rgba(245,240,232,0.15); line-height: 0.85;
+  position: absolute;
+}
+.s2-title-small { font-family: 'Playfair Display', serif; font-size: clamp(34px, 4vw, 54px); font-weight: 700; color: var(--cream); line-height: 1.1; }
+.s2-body { font-size: 14px; color: rgba(245,240,232,0.75); line-height: 1.8; }
+.s2-right { padding: 60px 52px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+.s2-quote-big {
+  font-family: 'Playfair Display', serif; font-size: clamp(22px, 3vw, 38px);
+  font-weight: 700; font-style: italic; color: var(--terra); line-height: 1.25;
+  border-left: 4px solid var(--terra); padding-left: 24px;
+}
+.s2-list { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+.s2-item {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: var(--cream2); border-radius: 10px; padding: 14px 18px;
+  border: 1px solid var(--border);
+}
+.s2-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.s2-item-text { font-size: 13px; line-height: 1.65; color: var(--ink); }
+.s2-item-text strong { color: var(--terra); }
+
+/* ═══════════════════════════════════════════
+   SLIDE 3 — WHAT IS OWNERSHIP CULTURE
+═══════════════════════════════════════════ */
+.s3 { background: var(--cream2); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px; text-align: center; gap: 0; }
+.s3-eyebrow { color: var(--green2); margin-bottom: 12px; }
+.s3-title { font-family: 'Playfair Display', serif; font-size: clamp(36px, 5.5vw, 72px); font-weight: 900; line-height: 0.95; color: var(--green); margin-bottom: 10px; }
+.s3-title em { color: var(--terra); font-style: italic; }
+.s3-def { font-family: 'Cormorant Garamond', serif; font-size: clamp(16px, 2vw, 22px); font-style: italic; color: var(--muted); max-width: 640px; line-height: 1.6; margin-bottom: 36px; }
+.s3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 860px; width: 100%; }
+.s3-card { background: var(--cream); border: 1px solid var(--border); border-radius: 14px; padding: 24px 20px; text-align: center; transition: transform 0.25s, box-shadow 0.25s; }
+.s3-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(30,61,47,0.1); }
+.s3-card-emoji { font-size: 30px; margin-bottom: 10px; display: block; }
+.s3-card-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--green); margin-bottom: 6px; }
+.s3-card-text { font-size: 12px; color: var(--muted); line-height: 1.7; }
+.s3-vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; max-width: 740px; width: 100%; margin-top: 28px; }
+.s3-vs-box { padding: 16px 20px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.s3-vs-bad { background: rgba(192,83,58,0.08); border: 1px solid rgba(192,83,58,0.2); color: var(--terra); }
+.s3-vs-good { background: rgba(30,61,47,0.07); border: 1px solid rgba(30,61,47,0.2); color: var(--green); }
+.s3-vs-arrow { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--gold); }
+
+/* ═══════════════════════════════════════════
+   SLIDE 4 — AUTONOMY
+═══════════════════════════════════════════ */
+.s4 { background: var(--green); grid-template-columns: 1.2fr 1fr; align-items: stretch; }
+.s4-left { padding: 64px 56px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.s4-num { font-family: 'Playfair Display', serif; font-size: 120px; font-weight: 900; color: rgba(245,240,232,0.06); line-height: 1; margin-bottom: -20px; }
+.s4-eyebrow { color: var(--sage); }
+.s4-title { font-family: 'Playfair Display', serif; font-size: clamp(36px, 4.5vw, 60px); font-weight: 900; color: var(--cream); line-height: 1.05; }
+.s4-title span { color: var(--gold); }
+.s4-body { font-family: 'Cormorant Garamond', serif; font-size: clamp(15px, 1.7vw, 19px); color: rgba(245,240,232,0.65); line-height: 1.75; font-style: italic; }
+.s4-quote { background: rgba(201,146,58,0.12); border-left: 3px solid var(--gold); padding: 16px 20px; border-radius: 0 8px 8px 0; }
+.s4-quote-text { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-style: italic; color: rgba(245,240,232,0.8); line-height: 1.7; }
+.s4-quote-attr { font-size: 10px; color: var(--sage); letter-spacing: 0.15em; margin-top: 6px; }
+.s4-right { padding: 64px 48px; display: flex; flex-direction: column; justify-content: center; gap: 14px; border-left: 1px solid rgba(245,240,232,0.07); }
+.s4-step { display: flex; gap: 16px; align-items: flex-start; }
+.s4-step-num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; color: var(--gold); opacity: 0.6; flex-shrink: 0; line-height: 1.1; width: 30px; }
+.s4-step-content {}
+.s4-step-title { font-weight: 700; font-size: 14px; color: var(--cream); margin-bottom: 4px; }
+.s4-step-text { font-size: 13px; color: rgba(245,240,232,0.55); line-height: 1.65; }
+.s4-divider { height: 1px; background: rgba(245,240,232,0.07); }
+
+/* ═══════════════════════════════════════════
+   SLIDE 5 — MASTERY / TRAINING
+═══════════════════════════════════════════ */
+.s5 { background: var(--cream); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 60px; gap: 0; }
+.s5-top { display: flex; gap: 40px; align-items: center; max-width: 860px; width: 100%; margin-bottom: 28px; }
+.s5-title { font-family: 'Playfair Display', serif; font-size: clamp(36px, 5vw, 62px); font-weight: 900; line-height: 0.95; color: var(--ink); }
+.s5-title em { color: var(--terra); font-style: italic; }
+.s5-intro { font-family: 'Cormorant Garamond', serif; font-size: clamp(15px, 1.7vw, 19px); font-style: italic; color: var(--muted); line-height: 1.7; max-width: 320px; }
+.s5-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 860px; width: 100%; }
+.s5-card { border-radius: 14px; padding: 22px 18px; border: 1px solid var(--border); position: relative; overflow: hidden; transition: transform 0.25s; }
+.s5-card:hover { transform: translateY(-3px); }
+.s5-card-bg { position: absolute; inset: 0; opacity: 0.05; font-family: 'Playfair Display', serif; font-size: 100px; font-weight: 900; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.s5-card-emoji { font-size: 26px; margin-bottom: 10px; display: block; }
+.s5-card-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.s5-card-text { font-size: 12px; color: var(--muted); line-height: 1.7; }
+.s5-c1 { background: rgba(30,61,47,0.05); }
+.s5-c2 { background: rgba(192,83,58,0.05); }
+.s5-c3 { background: rgba(201,146,58,0.05); }
+.s5-c4 { background: rgba(122,158,138,0.08); }
+.s5-quote-strip { max-width: 860px; width: 100%; background: var(--green); border-radius: 12px; padding: 18px 28px; margin-top: 20px; display: flex; align-items: center; gap: 20px; }
+.s5-qs-text { font-family: 'Cormorant Garamond', serif; font-size: clamp(14px, 1.5vw, 17px); font-style: italic; color: rgba(245,240,232,0.8); line-height: 1.5; }
+.s5-qs-attr { font-size: 10px; color: var(--sage); letter-spacing: 0.15em; margin-top: 4px; }
+.s5-divider { width: 1px; background: rgba(245,240,232,0.15); align-self: stretch; flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════
+   SLIDE 6 — PURPOSE
+═══════════════════════════════════════════ */
+.s6 { background: var(--cream2); grid-template-columns: 1fr 1fr; align-items: stretch; }
+.s6-left { padding: 60px 52px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+.s6-eyebrow { color: var(--terra); }
+.s6-title { font-family: 'Playfair Display', serif; font-size: clamp(34px, 4.5vw, 60px); font-weight: 900; line-height: 1; color: var(--ink); }
+.s6-title em { color: var(--terra); font-style: italic; }
+.s6-body { font-family: 'Cormorant Garamond', serif; font-size: clamp(15px, 1.6vw, 18px); font-style: italic; color: var(--muted); line-height: 1.75; }
+.s6-pull { background: var(--terra); color: var(--cream); border-radius: 12px; padding: 20px 24px; }
+.s6-pull-q { font-family: 'Playfair Display', serif; font-size: clamp(18px, 2.5vw, 28px); font-weight: 700; font-style: italic; line-height: 1.2; }
+.s6-pull-a { font-size: 12px; color: rgba(245,240,232,0.7); margin-top: 8px; line-height: 1.6; }
+.s6-right { padding: 60px 52px; display: flex; flex-direction: column; justify-content: center; gap: 16px; border-left: 1px solid var(--border); }
+.s6-tier { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 10px; background: var(--cream); border: 1px solid var(--border); }
+.s6-tier-icon { font-size: 22px; flex-shrink: 0; }
+.s6-tier-title { font-weight: 700; font-size: 13px; color: var(--green); margin-bottom: 3px; }
+.s6-tier-text { font-size: 12px; color: var(--muted); line-height: 1.65; }
+
+/* ═══════════════════════════════════════════
+   SLIDE 7 — PSYCHOLOGICAL SAFETY
+═══════════════════════════════════════════ */
+.s7 { background: var(--green); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 64px; text-align: center; gap: 0; }
+.s7-eyebrow { color: var(--sage); margin-bottom: 10px; }
+.s7-title { font-family: 'Playfair Display', serif; font-size: clamp(36px, 5.5vw, 70px); font-weight: 900; color: var(--cream); line-height: 0.95; margin-bottom: 8px; }
+.s7-title em { color: var(--gold); font-style: italic; }
+.s7-sub { font-family: 'Cormorant Garamond', serif; font-size: clamp(15px, 1.7vw, 19px); font-style: italic; color: rgba(245,240,232,0.55); max-width: 600px; line-height: 1.6; margin-bottom: 32px; }
+.s7-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: 780px; width: 100%; margin-bottom: 20px; }
+.s7-card { border-radius: 12px; padding: 20px 22px; text-align: left; }
+.s7-dont { background: rgba(192,83,58,0.12); border: 1px solid rgba(192,83,58,0.25); }
+.s7-do { background: rgba(201,146,58,0.1); border: 1px solid rgba(201,146,58,0.25); }
+.s7-card-head { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; font-weight: 700; margin-bottom: 10px; }
+.s7-dont .s7-card-head { color: var(--terra); }
+.s7-do .s7-card-head { color: var(--gold); }
+.s7-card-item { font-size: 13px; color: rgba(245,240,232,0.75); line-height: 1.7; padding: 4px 0; border-top: 1px solid rgba(245,240,232,0.06); }
+.s7-card-item:first-of-type { border-top: none; }
+.s7-quote { max-width: 640px; font-family: 'Cormorant Garamond', serif; font-size: clamp(14px, 1.6vw, 18px); font-style: italic; color: rgba(245,240,232,0.6); line-height: 1.6; }
+
+/* ═══════════════════════════════════════════
+   SLIDE 8 — SOPs & SYSTEMS
+═══════════════════════════════════════════ */
+.s8 { background: var(--cream); grid-template-columns: 1fr 1.3fr; align-items: stretch; }
+.s8-left { background: var(--ink); padding: 60px 48px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+.s8-eyebrow { color: var(--gold); }
+.s8-title { font-family: 'Playfair Display', serif; font-size: clamp(34px, 4.5vw, 58px); font-weight: 900; color: var(--cream); line-height: 1; }
+.s8-title em { color: var(--gold); font-style: italic; }
+.s8-body { font-family: 'Cormorant Garamond', serif; font-size: 16px; color: rgba(245,240,232,0.55); line-height: 1.75; font-style: italic; }
+.s8-stat { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.s8-s { background: rgba(245,240,232,0.05); border-radius: 10px; padding: 16px; border: 1px solid rgba(245,240,232,0.08); }
+.s8-s-num { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 900; color: var(--gold); }
+.s8-s-text { font-size: 11px; color: rgba(245,240,232,0.45); margin-top: 2px; line-height: 1.5; }
+.s8-right { padding: 52px 48px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.s8-step-row { display: flex; gap: 0; align-items: stretch; }
+.s8-step-line { display: flex; flex-direction: column; align-items: center; gap: 0; margin-right: 18px; }
+.s8-step-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+.s8-step-connector { width: 2px; background: var(--border); flex: 1; min-height: 16px; }
+.s8-step-content { padding-bottom: 16px; }
+.s8-step-title { font-weight: 700; font-size: 14px; color: var(--ink); margin-bottom: 3px; }
+.s8-step-text { font-size: 12px; color: var(--muted); line-height: 1.65; }
+.c-green { background: rgba(30,61,47,0.1); color: var(--green2); }
+.c-terra { background: rgba(192,83,58,0.1); color: var(--terra); }
+.c-gold { background: rgba(201,146,58,0.12); color: var(--gold); }
+.c-sage { background: rgba(122,158,138,0.12); color: var(--sage); }
+
+/* ═══════════════════════════════════════════
+   SLIDE 9 — RECOGNITION & TRUST
+═══════════════════════════════════════════ */
+.s9 { background: var(--cream2); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 52px 60px; gap: 0; }
+.s9-eyebrow { color: var(--green2); margin-bottom: 10px; }
+.s9-title { font-family: 'Playfair Display', serif; font-size: clamp(34px, 5vw, 64px); font-weight: 900; color: var(--ink); line-height: 0.95; text-align: center; margin-bottom: 8px; }
+.s9-title em { color: var(--green2); font-style: italic; }
+.s9-sub { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-style: italic; color: var(--muted); text-align: center; max-width: 540px; line-height: 1.6; margin-bottom: 28px; }
+.s9-loop { display: flex; align-items: center; justify-content: center; gap: 0; max-width: 860px; width: 100%; margin-bottom: 24px; flex-wrap: nowrap; overflow: hidden; }
+.s9-node { background: var(--green); color: var(--cream); border-radius: 12px; padding: 18px 20px; text-align: center; min-width: 140px; flex: 1; }
+.s9-node-emoji { font-size: 24px; display: block; margin-bottom: 6px; }
+.s9-node-title { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+.s9-node-text { font-size: 11px; color: rgba(245,240,232,0.55); line-height: 1.5; }
+.s9-arrow { font-size: 20px; color: var(--gold); padding: 0 8px; flex-shrink: 0; }
+.s9-tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 860px; width: 100%; }
+.s9-tip { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+.s9-tip-tag { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; font-weight: 700; color: var(--terra); margin-bottom: 6px; }
+.s9-tip-text { font-size: 12px; color: var(--ink); line-height: 1.65; }
+
+/* ═══════════════════════════════════════════
+   SLIDE 10 — PAYOFF / CONCLUSION
+═══════════════════════════════════════════ */
+.s10 { background: var(--green); grid-template-columns: 1fr 1fr; align-items: stretch; }
+.s10-left { padding: 60px 52px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+.s10-eyebrow { color: var(--gold); }
+.s10-title { font-family: 'Playfair Display', serif; font-size: clamp(38px, 5vw, 70px); font-weight: 900; color: var(--cream); line-height: 0.95; }
+.s10-title em { color: var(--gold); font-style: italic; }
+.s10-body { font-family: 'Cormorant Garamond', serif; font-size: clamp(15px, 1.6vw, 18px); color: rgba(245,240,232,0.6); line-height: 1.75; font-style: italic; }
+.s10-quote { background: rgba(201,146,58,0.12); border-left: 3px solid var(--gold); padding: 18px 20px; border-radius: 0 8px 8px 0; }
+.s10-quote-text { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-style: italic; color: rgba(245,240,232,0.85); line-height: 1.7; }
+.s10-quote-attr { font-size: 10px; color: var(--sage); letter-spacing: 0.15em; margin-top: 6px; }
+.s10-right { padding: 60px 48px; display: flex; flex-direction: column; justify-content: center; gap: 14px; border-left: 1px solid rgba(245,240,232,0.07); }
+.s10-pillar { background: rgba(245,240,232,0.04); border: 1px solid rgba(245,240,232,0.1); border-radius: 10px; padding: 16px 18px; display: flex; gap: 14px; align-items: flex-start; transition: background 0.25s; }
+.s10-pillar:hover { background: rgba(245,240,232,0.08); }
+.s10-pillar-icon { font-size: 22px; flex-shrink: 0; }
+.s10-pillar-title { font-weight: 700; font-size: 13px; color: var(--cream); margin-bottom: 2px; }
+.s10-pillar-text { font-size: 12px; color: rgba(245,240,232,0.5); line-height: 1.6; }
+.s10-cta { background: var(--gold); color: var(--green); border-radius: 10px; padding: 16px 20px; text-align: center; }
+.s10-cta-main { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 16px; }
+.s10-cta-sub { font-size: 11px; margin-top: 3px; opacity: 0.7; }
+
+/* Responsive */
+@media (max-width: 700px) {
+  .s1, .s2, .s4, .s6, .s8, .s10 { grid-template-columns: 1fr !important; }
+  .s2-left, .s4-left, .s6-left, .s8-left, .s10-left { min-height: 30vh; }
+  .s3-grid, .s7-grid { grid-template-columns: 1fr 1fr; }
+  .s5-cards { grid-template-columns: 1fr 1fr; }
+  .s9-loop { gap: 4px; }
+  .s9-node { min-width: 90px; padding: 12px; }
+  .s9-tips { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="progress" id="prog"></div>
+<div class="hint">← → Arrow Keys</div>
+
+<div class="deck" id="deck">
+
+<!-- ══════════════════ SLIDE 1 ══════════════════ -->
+<div class="slide s1 active" data-n="1">
+  <div class="s1-left">
+    <div class="label s1-eyebrow">The Empowerment Playbook · 10 Slides</div>
+    <div class="s1-title">Own <em>It.</em><br>Run <em>It.</em><br>Lead <em>It.</em></div>
+    <p class="s1-sub">How to motivate your people from the ground up — building ownership, autonomy, and self-running processes without burning out your management layer.</p>
+  </div>
+  <div class="s1-right">
+    <div class="s1-stat">
+      <div class="s1-stat-num">85%</div>
+      <div class="s1-stat-text">of employees worldwide are not engaged at work.<br><span style="font-size:10px;color:rgba(245,240,232,0.3)">— Gallup State of Global Workforce</span></div>
+    </div>
+    <div class="s1-stat">
+      <div class="s1-stat-num">4×</div>
+      <div class="s1-stat-text">more productive are teams with high psychological safety and genuine ownership culture.</div>
+    </div>
+    <div class="s1-stat">
+      <div class="s1-stat-num">↓ 33%</div>
+      <div class="s1-stat-text">reduction in manpower needs when processes are owned end-to-end by empowered teams.</div>
+    </div>
+    <div class="s1-tagline">"You don't need more people. You need the right people who genuinely own the work."</div>
+  </div>
+</div>
+
+<!-- ══════════════════ SLIDE 2 ══════════════════ -->
+<div class="slide s2" data-n="2">
+  <div class="s2-left">
+    <div class="label" style="color:rgba(245,240,232,0.5)">Slide 02 / The Problem</div>
+    <div style="position:relative;height:80px;"><div class="s2-big" style="position:relative">⚡</div></div>
+    <div class="s2-title-small">Why Everything<br>Needs Your Sign-off</div>
+    <p class="s2-body">When people don't feel ownership, every decision escalates upward. Managers become bottlenecks. Processes stall. Teams wait instead of act.</p>
+  </div>
+  <div class="s2-right">
+    <div class="s2-quote-big">"My people are capable — they just won't act without being told."</div>
+    <p style="font-size:13px;color:var(--muted);font-style:italic;font-family:'Cormorant Garamond',serif">Sound familiar? This isn't a talent problem. It's a culture and structure problem.</p>
+    <div class="s2-list">
+      <div class="s2-item">
+        <div class="s2-icon">🚦</div>
+        <div class="s2-item-text"><strong>Decision bottlenecks</strong> — Every minor call escalates to the manager. Team members freeze instead of act.</div>
+      </div>
+      <div class="s2-item">
+        <div class="s2-icon">🔁</div>
+        <div class="s2-item-text"><strong>Dependency loops</strong> — "I can't proceed until X approves." Processes built around one person's presence.</div>
+      </div>
+      <div class="s2-item">
+        <div class="s2-icon">📉</div>
+        <div class="s2-item-text"><strong>Disengagement spiral</strong> — People who aren't trusted to decide, stop thinking. Passion drains. Execution suffers.</div>
+      </div>
+      <div class="s2-item">
+        <div class="s2-icon">🏃</div>
+        <div class="s2-item-text"><strong>Talent walkout</strong> — High performers leave organisations that micromanage. You're left with those who stay because they're comfortable, not committed.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SLIDE 3 ══════════════════ -->
+<div class="slide s3" data-n="3">
+  <div class="label s3-eyebrow">Slide 03 / Foundation</div>
+  <h2 class="s3-title">What is an<br><em>Ownership Culture?</em></h2>
+  <p class="s3-def">"It's when every person acts like a founder of their domain — without needing a title, a crisis, or a manager watching."</p>
+  <div class="s3-grid">
+    <div class="s3-card">
+      <span class="s3-card-emoji">🎯</span>
+      <div class="s3-card-title">Accountable</div>
+      <div class="s3-card-text">People own outcomes, not just tasks. They follow through without follow-ups.</div>
+    </div>
+    <div class="s3-card">
+      <span class="s3-card-emoji">🧠</span>
+      <div class="s3-card-title">Proactive</div>
+      <div class="s3-card-text">They identify problems and solve them before escalating — or before the manager even notices.</div>
+    </div>
+    <div class="s3-card">
+      <span class="s3-card-emoji">🤝</span>
+      <div class="s3-card-title">Collaborative</div>
+      <div class="s3-card-text">They share knowledge, improve systems, and lift the team — not just their own area.</div>
+    </div>
+  </div>
+  <div class="s3-vs">
+    <div class="s3-vs-box s3-vs-bad"><strong>❌ Renter Mentality</strong><br>"That's not my job. I wasn't told to do it. Someone else will fix it."</div>
+    <div class="s3-vs-arrow">→</div>
+    <div class="s3-vs-box s3-vs-good"><strong>✅ Owner Mentality</strong><br>"I noticed this issue. I've fixed it and documented the solution so it doesn't happen again."</div>
+  </div>
+</div>
+
+<!-- ══════════════════ SLIDE 4 ══════════════════ -->
+<div class="slide s4" data-n="4">
+  <div class="s4-left">
+    <div class="label s4-eyebrow">Slide 04 / Pillar 1</div>
+    <div class="s4-num">01</div>
+    <div class="s4-title">Give Them<br><span>The Wheel.</span></div>
+    <p class="s4-body">Autonomy isn't about absence of structure. It's about giving people real authority within clear boundaries — then stepping back and trusting the outcome.</p>
+    <div class="s4-quote">
+      <div class="s4-quote-text">"Control is not leadership. Leadership is creating an environment where people can control themselves."</div>
+      <div class="s4-quote-attr">— General Stanley McChrystal</div>
+    </div>
+  </div>
+  <div class="s4-right">
+    <div class="label" style="color:var(--sage);margin-bottom:8px;">How to Give Autonomy</div>
+    <div class="s4-step">
+      <div class="s4-step-num">1</div>
+      <div class="s4-step-content">
+        <div class="s4-step-title">Define the "What", not the "How"</div>
+        <div class="s4-step-text">State the outcome clearly. Let them choose the path. Micro-managing the method kills initiative before it starts.</div>
+      </div>
+    </div>
+    <div class="s4-divider"></div>
+    <div class="s4-step">
+      <div class="s4-step-num">2</div>
+      <div class="s4-step-content">
+        <div class="s4-step-title">Create decision-making frameworks</div>
+        <div class="s4-step-text">Give them a simple rule: "If it costs under ₹5,000 and affects only your area — decide and notify. Above that, consult." Decision clarity = fewer bottlenecks.</div>
+      </div>
+    </div>
+    <div class="s4-divider"></div>
+    <div class="s4-step">
+      <div class="s4-step-num">3</div>
+      <div class="s4-step-content">
+        <div class="s4-step-title">Assign ownership, not just tasks</div>
+        <div class="s4-step-text">"Handle the delivery process" creates an owner. "Pack these boxes" creates a pair of hands. The language of assignment shapes the identity of the person.</div>
+      </div>
+    </div>
+    <div class="s4-divider"></div>
+    <div class="s4-step">
+      <div class="s4-step-num">4</div>
+      <div class="s4-step-content">
+        <div class="s4-step-title">Resist the urge to "just do it yourself"</div>
+        <div class="s4-step-text">Every time you take back control, you signal: "I don't trust you." That signal travels fast and lasts long.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SLIDE 5 ══════════════════ -->
+<div class="slide s5" data-n="5">
+  <div class="s5-top">
+    <div>
+      <div class="label" style="color:var(--terra);margin-bottom:10px;">Slide 05 / Pillar 2</div>
+      <div class="s5-title">Train Them<br>Like They're<br><em>Staying.</em></div>
+    </div>
+    <p class="s5-intro">"The only thing worse than training someone and losing them, is not training them and keeping them."<br><span style="font-size:12px;color:var(--muted)">— Henry Ford (allegedly, but forever true)</span></p>
+  </div>
+  <div class="s5-cards">
+    <div class="s5-card s5-c1">
+      <div class="s5-card-bg" style="color:var(--green)">S</div>
+      <span class="s5-card-emoji">📘</span>
+      <div class="s5-card-title" style="color:var(--green)">Skill Training</div>
+      <div class="s5-card-text">Cross-train people in adjacent roles. A packer who understands dispatch becomes irreplaceable — and unstoppable.</div>
+    </div>
+    <div class="s5-card s5-c2">
+      <span class="s5-card-emoji">🔄</span>
+      <div class="s5-card-title" style="color:var(--terra)">Job Rotation</div>
+      <div class="s5-card-text">Rotate people across roles every quarter. Builds empathy, breaks silos, creates backup coverage with no extra headcount.</div>
+    </div>
+    <div class="s5-card s5-c3">
+      <span class="s5-card-emoji">🧭</span>
+      <div class="s5-card-title" style="color:var(--gold)">Mentoring</div>
+      <div class="s5-card-text">Pair senior performers with junior staff. Knowledge transfers laterally — reducing your single-point-of-failure risk.</div>
+    </div>
+    <div class="s5-card s5-c4">
+      <span class="s5-card-emoji">🪜</span>
+      <div class="s5-card-title" style="color:var(--sage)">Growth Path</div>
+      <div class="s5-card-text">Show every person a clear promotion ladder. Ambition fuels ownership — when they can see their future, they invest in the present.</div>
+    </div>
+  </div>
+  <div class="s5-quote-strip">
+    <div>
+      <div class="s5-qs-text">"People perform at their highest when they feel they're growing — not just grinding."</div>
+      <div class="s5-qs-attr">— Daniel Pink, Drive</div>
+    </div>
+    <div class="s5-divider"></div>
+    <div style="text-align:center;padding:0 16px;">
+      <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gold)">↑ 2.9×</div>
+      <div style="font-size:11px;color:rgba(245,240,232,0.5);margin-top:4px;">employee engagement in orgs with strong development culture</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SLIDE 6 ══════════════════ -->
+<div class="slide s6" data-n="6">
+  <div class="s6-left">
+    <div class="label s6-eyebrow">Slide 06 / Pillar 3</div>
+    <div class="s6-title">Connect<br>Work to<br><em>Purpose.</em></div>
+    <p class="s6-body">People don't work harder for more money alone — they work harder when they understand <em>why the work matters</em> and how they personally make a difference.</p>
+    <div class="s6-pull">
+      <div class="s6-pull-q">"Why should I care about this process?"</div>
+      <div class="s6-pull-a">Because you're not packing boxes — you're making sure a family gets their order on time. Because you're not filing invoices — you're keeping 12 people's salaries on track. Make the story real.</div>
+    </div>
+  </div>
+  <div class="s6-right">
+    <div class="label" style="color:var(--muted);margin-bottom:6px;">3 Levels of Purpose</div>
+    <div class="s6-tier">
+      <div class="s6-tier-icon">🧱</div>
+      <div>
+        <div class="s6-tier-title">Task Level — "What am I doing?"</div>
+        <div class="s6-tier-text">Ensure every person knows their task clearly — the what, the how, and the standard. Confusion kills momentum.</div>
+      </div>
+    </div>
+    <div class="s6-tier">
+      <div class="s6-tier-icon">🏗️</div>
+      <div>
+        <div class="s6-tier-title">Team Level — "Why does my role matter?"</div>
+        <div class="s6-tier-text">Show how their function connects to the team's success. "When you catch errors early, the whole team hits target." Visible contribution = real motivation.</div>
+      </div>
+    </div>
+    <div class="s6-tier">
+      <div class="s6-tier-icon">🌍</div>
+      <div>
+        <div class="s6-tier-title">Mission Level — "What's the bigger picture?"</div>
+        <div class="s6-tier-text">Link the work to the customer, the community, or the company mission. Even frontline workers feel pride when they know the impact of their contribution.</div>
+      </div>
+    </div>
+    <div class="s6-tier" style="background:rgba(30,61,47,0.05);border-color:rgba(30,61,47,0.2)">
+      <div class="s6-tier-icon">💡</div>
+      <div>
+        <div class="s6-tier-title">Practical Action</div>
+        <div class="s6-tier-text">In your next team briefing, share one customer story or outcome that their work directly enabled. Watch the energy shift instantly.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SLIDE 7 ══════════════════ -->
+<div class="slide s7" data-n="7">
+  <div class="label s7-eyebrow">Slide 07 / Pillar 4</div>
+  <h2 class="s7-title">Make it Safe<br>to <em>Fail.</em></h2>
+  <p class="s7-sub">Ownership without psychological safety is a trap. People won't take initiative if making a mistake means being blamed, shamed, or sidelined.</p>
+  <div class="s7-grid">
+    <div class="s7-card s7-dont">
+      <div class="s7-card-head">❌ Kills Ownership</div>
+      <div class="s7-card-item">"Whose fault was this?" in front of the team</div>
+      <div class="s7-card-item">Punishing honest mistakes with public humiliation</div>
+      <div class="s7-card-item">Only hearing good news because team fears reactions</div>
+      <div class="s7-card-item">Zero tolerance culture that freezes decision-making</div>
+    </div>
+    <div class="s7-card s7-do">
+      <div class="s7-card-head">✅ Builds Ownership</div>
+      <div class="s7-card-item">"What did we learn?" as the first post-failure question</div>
+      <div class="s7-card-item">Leaders share their own failures first — openly</div>
+      <div class="s7-card-item">Bad news is welcomed early; late surprises are the real problem</div>
+      <div class="s7-card-item">Celebrate the attempt, not just the outcome</div>
+    </div>
+  </div>
+  <p class="s7-quote">"In every Google team studied, the #1 predictor of high performance was not talent, IQ, or experience — it was psychological safety. The freedom to speak up without fear."<br><span style="font-size:11px;color:rgba(245,240,232,0.35);margin-top:6px;display:block;">— Project Aristotle, Google</span></p>
+</div>
+
+<!-- ══════════════════ SLIDE 8 ══════════════════ -->
+<div class="slide s8" data-n="8">
+  <div class="s8-left">
+    <div class="label s8-eyebrow">Slide 08 / Pillar 5</div>
+    <div class="s8-title">Build<br>Processes<br>that <em>Run<br>Themselves.</em></div>
+    <p class="s8-body">Ownership needs infrastructure. Even motivated people fail without clear SOPs, checklists, and decision trees that make the right action obvious.</p>
+    <div class="s8-stat">
+      <div class="s8-s"><div class="s8-s-num">↓40%</div><div class="s8-s-text">errors in documented processes vs undocumented ones</div></div>
+      <div class="s8-s"><div class="s8-s-num">3×</div><div class="s8-s-text">faster onboarding when SOPs are clear and visual</div></div>
+      <div class="s8-s"><div class="s8-s-num">Zero</div><div class="s8-s-text">dependency on one expert when knowledge is codified</div></div>
+      <div class="s8-s"><div class="s8-s-num">24/7</div><div class="s8-s-text">process continuity without manager presence</div></div>
+    </div>
+  </div>
+  <div class="s8-right">
+    <div class="label" style="color:var(--muted);margin-bottom:12px;">Building Self-Running Systems</div>
+    <div class="s8-step-row">
+      <div class="s8-step-line"><div class="s8-step-dot c-green">1</div><div class="s8-step-connector"></div></div>
+      <div class="s8-step-content"><div class="s8-step-title">Map every critical process</div><div class="s8-step-text">Write it down. Draw the flow. If it lives only in someone's head, it's a single point of failure waiting to happen.</div></div>
+    </div>
+    <div class="s8-step-row">
+      <div class="s8-step-line"><div class="s8-step-dot c-terra">2</div><div class="s8-step-connector"></div></div>
+      <div class="s8-step-content"><div class="s8-step-title">Create decision trees for common issues</div><div class="s8-step-text">"If X happens → do Y. If Y doesn't work → escalate to Z." Removes freeze, builds confidence, reduces manager pings.</div></div>
+    </div>
+    <div class="s8-step-row">
+      <div class="s8-step-line"><div class="s8-step-dot c-gold">3</div><div class="s8-step-connector"></div></div>
+      <div class="s8-step-content"><div class="s8-step-title">Let the doers write the SOPs</div><div class="s8-step-text">Processes written by the people doing the work are more accurate, more followed, and create instant buy-in. "I wrote this" = "I own this."</div></div>
+    </div>
+    <div class="s8-step-row">
+      <div class="s8-step-line"><div class="s8-step-dot c-sage">4</div></div>
+      <div class="s8-step-content"><div class="s8-step-title">Schedule quarterly SOP reviews</div><div class="s8-step-text">Processes rot if not maintained. Assign an owner for each SOP who updates it when the process changes. Living documents, not dusty binders.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SLIDE 9 ══════════════════ -->
+<div class="slide s9" data-n="9">
+  <div class="label s9-eyebrow">Slide 09 / Pillar 6</div>
+  <h2 class="s9-title">Recognise.<br><em>Trust.</em> Repeat.</h2>
+  <p class="s9-sub">The fastest way to kill ownership is to ignore it when it works. Recognition is the fuel that keeps the ownership engine running.</p>
+  <div class="s9-loop">
+    <div class="s9-node"><span class="s9-node-emoji">🎯</span><div class="s9-node-title">Person Takes Initiative</div><div class="s9-node-text">Acts without being told. Solves a problem proactively.</div></div>
+    <div class="s9-arrow">→</div>
+    <div class="s9-node"><span class="s9-node-emoji">👁️</span><div class="s9-node-title">Leader Notices & Names It</div><div class="s9-node-text">Calls it out specifically and publicly. "You did X — it made Y happen."</div></div>
+    <div class="s9-arrow">→</div>
+    <div class="s9-node"><span class="s9-node-emoji">💪</span><div class="s9-node-title">Trust & Autonomy Grows</div><div class="s9-node-text">Person internalises the identity: "I'm someone who takes ownership."</div></div>
+    <div class="s9-arrow">→</div>
+    <div class="s9-node"><span class="s9-node-emoji">🔁</span><div class="s9-node-title">Behaviour Repeats & Spreads</div><div class="s9-node-text">Others observe. Culture shifts. The whole team moves upward.</div></div>
+  </div>
+  <div class="s9-tips">
+    <div class="s9-tip"><div class="s9-tip-tag">Be Specific</div><div class="s9-tip-text">"Great work" means nothing. "You caught that invoice error before it hit the client — that saved us ₹80,000 and a relationship" means everything.</div></div>
+    <div class="s9-tip"><div class="s9-tip-tag">Be Timely</div><div class="s9-tip-text">Recognise within 24 hours of the action. Delayed recognition is like cold food — technically it's there, but the flavour is gone.</div></div>
+    <div class="s9-tip"><div class="s9-tip-tag">Be Public</div><div class="s9-tip-text">Private praise is kind. Public praise is transformative. It signals to the team what behaviour is valued — and what they should aspire to.</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════ SLIDE 10 ══════════════════ -->
+<div class="slide s10" data-n="10">
+  <div class="s10-left">
+    <div class="label s10-eyebrow">Slide 10 / The Payoff</div>
+    <div class="s10-title">Less<br>Manpower.<br><em>More</em><br>Output.</div>
+    <p class="s10-body">When ownership is real, teams don't need to be managed every minute. Processes run. Problems get solved. Results compound — without adding headcount.</p>
+    <div class="s10-quote">
+      <div class="s10-quote-text">"The goal of a leader is to make themselves as unnecessary as possible to the day-to-day — and as important as possible to the long-term."</div>
+      <div class="s10-quote-attr">— Liz Wiseman, Multipliers</div>
+    </div>
+  </div>
+  <div class="s10-right">
+    <div class="label" style="color:var(--sage);margin-bottom:8px;">Your 6-Pillar Summary</div>
+    <div class="s10-pillar">
+      <div class="s10-pillar-icon">🎮</div>
+      <div><div class="s10-pillar-title">Autonomy</div><div class="s10-pillar-text">Give authority within boundaries. Define outcomes, not methods. Trust the process.</div></div>
+    </div>
+    <div class="s10-pillar">
+      <div class="s10-pillar-icon">📘</div>
+      <div><div class="s10-pillar-title">Mastery</div><div class="s10-pillar-text">Invest in growth. Cross-train. Rotate roles. People who grow, stay and contribute more.</div></div>
+    </div>
+    <div class="s10-pillar">
+      <div class="s10-pillar-icon">🌍</div>
+      <div><div class="s10-pillar-title">Purpose</div><div class="s10-pillar-text">Connect daily tasks to real impact. Make the "why" visible, personal, and meaningful.</div></div>
+    </div>
+    <div class="s10-pillar">
+      <div class="s10-pillar-icon">🛡️</div>
+      <div><div class="s10-pillar-title">Psychological Safety</div><div class="s10-pillar-text">Protect the people who try and fail. Punish only the silence and the concealment.</div></div>
+    </div>
+    <div class="s10-pillar">
+      <div class="s10-pillar-icon">📋</div>
+      <div><div class="s10-pillar-title">Systems & SOPs</div><div class="s10-pillar-text">Document everything. Let doers write the docs. Build processes that run without you.</div></div>
+    </div>
+    <div class="s10-pillar">
+      <div class="s10-pillar-icon">🏆</div>
+      <div><div class="s10-pillar-title">Recognition Loops</div><div class="s10-pillar-text">See it. Name it. Celebrate it. Good behaviour recognised becomes culture.</div></div>
+    </div>
+    <div class="s10-cta">
+      <div class="s10-cta-main">Start with one person. Give them something to truly own.</div>
+      <div class="s10-cta-sub">Then watch what happens to the rest of the team.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end deck -->
+
+<!-- Nav -->
+<div class="nav">
+  <button class="nav-btn" id="prev" onclick="go(-1)">←</button>
+  <div class="dots" id="dots"></div>
+  <div class="nav-counter" id="counter">01 / 10</div>
+  <button class="nav-btn" id="next" onclick="go(1)">→</button>
+</div>
+
+<script>
+let cur = 0;
+const slides = document.querySelectorAll('.slide');
+const n = slides.length;
+const progEl = document.getElementById('prog');
+const counterEl = document.getElementById('counter');
+const dotsEl = document.getElementById('dots');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function ui() {
+  progEl.style.width = ((cur + 1) / n * 100) + '%';
+  counterEl.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === n - 1;
+}
+
+function goTo(t) {
+  if (t === cur) return;
+  const old = slides[cur];
+  old.classList.remove('active');
+  old.classList.add('exit');
+  setTimeout(() => old.classList.remove('exit'), 450);
+  cur = t;
+  slides[cur].classList.add('active');
+  ui();
+}
+
+function go(d) {
+  const t = cur + d;
+  if (t < 0 || t >= n) return;
+  goTo(t);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
+});
+
+let tx = 0;
+document.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+document.addEventListener('touchend', e => {
+  const d = e.changedTouches[0].clientX - tx;
+  if (Math.abs(d) > 50) go(d < 0 ? 1 : -1);
+});
+
+const cur2 = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cur2.style.left = (e.clientX - 5) + 'px';
+  cur2.style.top = (e.clientY - 5) + 'px';
+});
+
+ui();
+</script>
+</body>
+</html>
